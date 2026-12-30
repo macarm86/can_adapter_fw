@@ -14,7 +14,7 @@
             "servertype": "stlink",
             "device": "STM32G431KBT6",
             "interface": "swd",
-            "svdFile": "C:/ST/STM32CubeCLT_1.19.0/STMicroelectronics_CMSIS_SVD/STM32G431.svd",
+            "svdFile": "${workspaceFolder}/svd/STM32G431.svd",
             "showDevDebugOutput": "none",
         }
     ]

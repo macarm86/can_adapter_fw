@@ -1,0 +1,10 @@
+# Build output
+build/
+
+# STM32CubeMX state, regenerated on every code generation
+.mxproject
+
+# Editors and OS
+.vscode/*.log
+.DS_Store
+Thumbs.db
