@@ -42,11 +42,23 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined library search paths
 )
 
+# Application sources, built with stricter warnings than the generated code
+set(APP_SOURCES
+    App/Src/app.c
+    App/Src/led.c
+)
+
+option(FW_WARNINGS_AS_ERRORS "Treat warnings in App/ as errors" OFF)
+set(APP_WARNING_FLAGS -Wall -Wextra -Wshadow -Wdouble-promotion -Wformat=2 -Wundef)
+if(FW_WARNINGS_AS_ERRORS)
+    list(APPEND APP_WARNING_FLAGS -Werror)
+endif()
+set_source_files_properties(${APP_SOURCES} PROPERTIES COMPILE_OPTIONS "${APP_WARNING_FLAGS}")
+
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
-    App/Src/app.c
-    App/Src/led.c
+    ${APP_SOURCES}
 )
 
 # Add include paths
@@ -68,4 +80,11 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
     stm32cubemx
 
     # Add user defined libraries
+)
+
+# Produce .hex and .bin next to the .elf
+add_custom_command(TARGET ${CMAKE_PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:${CMAKE_PROJECT_NAME}> ${CMAKE_PROJECT_NAME}.hex
+    COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${CMAKE_PROJECT_NAME}> ${CMAKE_PROJECT_NAME}.bin
+    COMMENT "Creating ${CMAKE_PROJECT_NAME}.hex and ${CMAKE_PROJECT_NAME}.bin"
 )
