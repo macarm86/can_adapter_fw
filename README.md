@@ -5,8 +5,8 @@ board (STM32G431KBT6).
 
 The goal is a DroneCAN battery node on FreeRTOS: it publishes
 `uavcan.equipment.power.BatteryInfo`, and the values can be set over UART.
-It is at an early stage: FreeRTOS runs and blinks the status LED, and the rest
-is planned in the [issues](https://github.com/macarm86/can_adapter_fw/issues).
+It is at an early stage: FreeRTOS and the CAN driver work, and the rest is
+planned in the [issues](https://github.com/macarm86/can_adapter_fw/issues).
 
 ## Hardware notes
 
@@ -15,12 +15,24 @@ is planned in the [issues](https://github.com/macarm86/can_adapter_fw/issues).
 | MCU | STM32G431KBT6, 16 MHz HSE, 160 MHz SYSCLK |
 | CAN | FDCAN1 (PA11 RX, PA12 TX), classic CAN, 1 Mbit/s |
 | UART | USART2, 115200 8N1, RX/TX pins swapped (`SWAP` enabled) |
-| Status LED | PA15, green, active low: 1 Hz blink when running, fast blink on a fatal error |
+| Status LED | PA15, green, active low |
 | RTOS | FreeRTOS (CMSIS-RTOS2 wrapper), configured in STM32CubeMX |
 | Debug | SWD (J3) |
 
 See the [hardware repository](https://github.com/macarm86/can_adapter_hw) for
 the schematic and connector pinouts.
+
+## Status LED
+
+| Pattern | Meaning |
+|---|---|
+| Short flash every 2 s | Running, no CAN traffic |
+| 1 Hz blink | Running, CAN traffic |
+| 2.5 Hz blink | CAN error: bus-off, error passive or frames not acknowledged |
+| 10 Hz blink | Fatal error, firmware stopped |
+
+The CAN transceiver needs the 5 V rail: with only 3.3 V from the SWD connector
+the firmware runs, but CAN does not work.
 
 ## Building
 
@@ -51,6 +63,13 @@ With an ST-LINK on J3:
   ```sh
   STM32_Programmer_CLI -c port=SWD mode=UR -w build/Debug/can_adapter_fw.elf -v -rst
   ```
+
+## CAN driver test
+
+Build with `-DFW_CAN_SELFTEST=ON` to run a test at startup. It checks the driver
+in internal loopback, listens to the bus, and sends one frame if the bus is
+silent. Read `can_selftest_result` with a debugger; the expected values are
+described in [`App/Src/can_selftest.c`](App/Src/can_selftest.c).
 
 ## Repository layout
 
