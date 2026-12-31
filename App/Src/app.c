@@ -5,6 +5,7 @@
 #include "app.h"
 #include "battery.h"
 #include "can.h"
+#include "console.h"
 #include "led.h"
 #include "main.h"
 #include "node.h"
@@ -47,7 +48,7 @@ void app_task(void *argument)
         Error_Handler();
     }
 #endif
-    if (!battery_init() || !node_start()) {
+    if (!battery_init() || !node_start() || !console_start()) {
         Error_Handler();
     }
 

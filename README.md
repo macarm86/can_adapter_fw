@@ -3,8 +3,8 @@
 Firmware for the [CAN to UART adapter](https://github.com/macarm86/can_adapter_hw)
 board (STM32G431KBT6).
 
-A DroneCAN node on FreeRTOS that simulates a 6S smart battery. The values are
-fixed for now; setting them over UART is planned in the
+A DroneCAN node on FreeRTOS that simulates a 6S smart battery. A text console
+on UART changes the values and shows the CAN bus. Plans are in the
 [issues](https://github.com/macarm86/can_adapter_fw/issues).
 
 ## Hardware notes
@@ -40,6 +40,11 @@ this one instead of the real one, including for failsafe. Set the parameter to
 the `battery_id` of the real battery first.
 
 To use another DSDL type, add it to [`cmake/dronecan.cmake`](cmake/dronecan.cmake).
+
+## UART console
+
+Connect a 3.3 V USB-UART adapter to J2, open the port at 115200 baud and type
+`help`. The commands are described in [docs/uart-console.md](docs/uart-console.md).
 
 ## Status LED
 

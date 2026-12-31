@@ -66,9 +66,11 @@ set(APP_SOURCES
     App/Src/app.c
     App/Src/battery.c
     App/Src/can.c
+    App/Src/console.c
     App/Src/fault.c
     App/Src/led.c
     App/Src/node.c
+    App/Src/uart.c
 )
 
 option(FW_CAN_SELFTEST "Run the CAN driver test at startup" OFF)

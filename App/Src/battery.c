@@ -84,7 +84,7 @@ void battery_set(const battery_t *in)
     (void)xSemaphoreGive(mutex);
 }
 
-static float pack_voltage(const battery_t *b)
+float battery_voltage(const battery_t *b)
 {
     float sum = 0.0f;
     for (uint32_t i = 0U; i < BATTERY_CELLS; i++) {
@@ -96,7 +96,7 @@ static float pack_voltage(const battery_t *b)
 static void send_info(const battery_t *b)
 {
     static uint8_t transfer_id;
-    const float voltage = pack_voltage(b);
+    const float voltage = battery_voltage(b);
     const float full_wh = b->full_capacity * BATTERY_NOMINAL_CELL_V * (float)BATTERY_CELLS;
 
     struct uavcan_equipment_power_BatteryInfo msg = {
@@ -126,7 +126,7 @@ static void send_continuous(const battery_t *b)
         .temperature_pcb   = b->temperature,
         .temperature_other = b->temperature,
         .current           = b->current,
-        .voltage           = pack_voltage(b),
+        .voltage           = battery_voltage(b),
         .state_of_charge   = b->soc,
         .slot_id           = 0U,    /* not provided */
         .capacity_consumed = b->full_capacity * (100.0f - b->soc) / 100.0f,
@@ -195,8 +195,12 @@ void battery_publish(TickType_t now)
     battery_get(&b);
 
     for (uint32_t i = 0U; i < (uint32_t)BATTERY_MSG_COUNT; i++) {
-        if ((b.period_ms[i] != 0U) && ((now - last[i]) >= pdMS_TO_TICKS(b.period_ms[i]))) {
-            last[i] = now;
+        const TickType_t period = pdMS_TO_TICKS(b.period_ms[i]);
+        if ((period != 0U) && ((now - last[i]) >= period)) {
+            last[i] += period;      /* keeps the average rate exact */
+            if ((now - last[i]) >= period) {
+                last[i] = now;      /* it was off or fell behind: no burst */
+            }
             send[i](&b);
         }
     }
