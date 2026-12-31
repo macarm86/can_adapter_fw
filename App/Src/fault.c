@@ -5,8 +5,7 @@
 #include "fault.h"
 #include "main.h"
 
-/* Busy-wait iterations for about 100 ms at 160 MHz; the exact rate does not matter. */
-#define FAULT_BLINK_LOOPS  (SystemCoreClock / 40U)
+#define FAULT_BLINK_HZ  10U
 
 void fault_halt(void)
 {
@@ -22,9 +21,15 @@ void fault_halt(void)
     };
     HAL_GPIO_Init(LED_GREEN_GPIO_Port, &gpio);
 
+    /* Interrupts are off, so time the blink with the CPU cycle counter. */
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+    const uint32_t half_period = SystemCoreClock / (2U * FAULT_BLINK_HZ);
+
     for (;;) {
         HAL_GPIO_TogglePin(LED_GREEN_GPIO_Port, LED_GREEN_Pin);
-        for (volatile uint32_t i = 0U; i < FAULT_BLINK_LOOPS; i++) {
+        const uint32_t start = DWT->CYCCNT;
+        while ((DWT->CYCCNT - start) < half_period) {
         }
     }
 }

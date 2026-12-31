@@ -45,9 +45,15 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Application sources, built with stricter warnings than the generated code
 set(APP_SOURCES
     App/Src/app.c
+    App/Src/can.c
     App/Src/fault.c
     App/Src/led.c
 )
+
+option(FW_CAN_SELFTEST "Run the CAN driver test at startup" OFF)
+if(FW_CAN_SELFTEST)
+    list(APPEND APP_SOURCES App/Src/can_selftest.c)
+endif()
 
 option(FW_WARNINGS_AS_ERRORS "Treat warnings in App/ as errors" OFF)
 set(APP_WARNING_FLAGS -Wall -Wextra -Wshadow -Wdouble-promotion -Wformat=2 -Wundef)
@@ -71,6 +77,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined symbols
+    $<$<BOOL:${FW_CAN_SELFTEST}>:FW_CAN_SELFTEST>
 )
 
 # Remove wrong libob.a library dependency when using cpp files
