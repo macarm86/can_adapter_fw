@@ -44,6 +44,9 @@ bool battery_init(void);
 void battery_get(battery_t *out);
 void battery_set(const battery_t *in);
 
+/** Pack voltage: the sum of the cells. */
+float battery_voltage(const battery_t *b);
+
 /** Send the messages that are due. For the node task only. */
 void battery_publish(TickType_t now);
 
