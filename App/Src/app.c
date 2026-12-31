@@ -6,6 +6,7 @@
 #include "can.h"
 #include "led.h"
 #include "main.h"
+#include "node.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -45,6 +46,9 @@ void app_task(void *argument)
         Error_Handler();
     }
 #endif
+    if (!node_start()) {
+        Error_Handler();
+    }
 
     can_state_t state = can_get_state();
     show_can_state(state);
