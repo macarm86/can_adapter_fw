@@ -3,10 +3,8 @@
 Firmware for the [CAN to UART adapter](https://github.com/macarm86/can_adapter_hw)
 board (STM32G431KBT6).
 
-The goal is a DroneCAN battery node on FreeRTOS: it publishes
-`uavcan.equipment.power.BatteryInfo`, and the values can be set over UART.
-It is at an early stage: it is a DroneCAN node that reports its
-status and answers GetNodeInfo, and the rest is planned in the
+A DroneCAN node on FreeRTOS that simulates a 6S smart battery. The values are
+fixed for now; setting them over UART is planned in the
 [issues](https://github.com/macarm86/can_adapter_fw/issues).
 
 ## Hardware notes
@@ -29,8 +27,17 @@ the schematic and connector pinouts.
 |---|---|
 | Node ID | 86, static |
 | Name | `com.github.macarm86.can_adapter` |
-| Publishes | `uavcan.protocol.NodeStatus` at 1 Hz |
+| Publishes at 1 Hz | `uavcan.protocol.NodeStatus` |
+| | `uavcan.equipment.power.BatteryInfo`, `battery_id` 86 |
+| | `ardupilot.equipment.power.BatteryContinuous` |
+| | `ardupilot.equipment.power.BatteryCells` |
+| Publishes every 5 s | `ardupilot.equipment.power.BatteryPeriodic` |
 | Responds to | `uavcan.protocol.GetNodeInfo` |
+
+**The battery data is made up. Do not fly with this node on the bus.** With
+`BATT_SERIAL_NUM` set to -1, ArduPilot accepts a battery with any ID and may use
+this one instead of the real one, including for failsafe. Set the parameter to
+the `battery_id` of the real battery first.
 
 To use another DSDL type, add it to [`cmake/dronecan.cmake`](cmake/dronecan.cmake).
 

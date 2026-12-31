@@ -64,6 +64,7 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Application sources, built with stricter warnings than the generated code
 set(APP_SOURCES
     App/Src/app.c
+    App/Src/battery.c
     App/Src/can.c
     App/Src/fault.c
     App/Src/led.c

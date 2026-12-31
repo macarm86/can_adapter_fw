@@ -6,6 +6,10 @@ set(DSDL_OUT_DIR ${CMAKE_BINARY_DIR}/dsdl)
 
 # Types to generate. List nested types too: they produce source files as well.
 set(DSDL_MESSAGES
+    ardupilot.equipment.power.BatteryCells
+    ardupilot.equipment.power.BatteryContinuous
+    ardupilot.equipment.power.BatteryPeriodic
+    uavcan.equipment.power.BatteryInfo
     uavcan.protocol.HardwareVersion
     uavcan.protocol.NodeStatus
     uavcan.protocol.SoftwareVersion
