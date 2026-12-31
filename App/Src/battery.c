@@ -195,8 +195,12 @@ void battery_publish(TickType_t now)
     battery_get(&b);
 
     for (uint32_t i = 0U; i < (uint32_t)BATTERY_MSG_COUNT; i++) {
-        if ((b.period_ms[i] != 0U) && ((now - last[i]) >= pdMS_TO_TICKS(b.period_ms[i]))) {
-            last[i] = now;
+        const TickType_t period = pdMS_TO_TICKS(b.period_ms[i]);
+        if ((period != 0U) && ((now - last[i]) >= period)) {
+            last[i] += period;      /* keeps the average rate exact */
+            if ((now - last[i]) >= period) {
+                last[i] = now;      /* it was off or fell behind: no burst */
+            }
             send[i](&b);
         }
     }
