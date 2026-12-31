@@ -16,7 +16,7 @@
 #include <uavcan.protocol.GetNodeInfo.h>
 #include <uavcan.protocol.NodeStatus.h>
 
-#define NODE_ID                 50U
+#define NODE_ID                 86U
 #define NODE_NAME               "com.github.macarm86.can_adapter"
 #define NODE_SW_MAJOR           0U
 #define NODE_SW_MINOR           1U

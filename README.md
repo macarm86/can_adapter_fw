@@ -27,7 +27,7 @@ the schematic and connector pinouts.
 
 | | |
 |---|---|
-| Node ID | 50, static |
+| Node ID | 86, static |
 | Name | `com.github.macarm86.can_adapter` |
 | Publishes | `uavcan.protocol.NodeStatus` at 1 Hz |
 | Responds to | `uavcan.protocol.GetNodeInfo` |
