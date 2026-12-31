@@ -37,6 +37,25 @@ add_executable(${CMAKE_PROJECT_NAME})
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
 
+# Add libcanard and the DSDL code
+include(cmake/dronecan.cmake)
+
+# Git commit for GetNodeInfo; reconfigure when HEAD moves
+set(FW_VCS_COMMIT 0)
+if(EXISTS ${CMAKE_SOURCE_DIR}/.git/logs/HEAD)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/.git/logs/HEAD)
+endif()
+execute_process(
+    COMMAND git rev-parse --short=8 HEAD
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    OUTPUT_VARIABLE git_commit RESULT_VARIABLE git_result
+    OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
+)
+if(git_result EQUAL 0 AND git_commit MATCHES "^[0-9a-f]+$")
+    string(SUBSTRING ${git_commit} 0 8 git_commit)
+    set(FW_VCS_COMMIT 0x${git_commit}U)
+endif()
+
 # Link directories setup
 target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined library search paths
@@ -48,6 +67,7 @@ set(APP_SOURCES
     App/Src/can.c
     App/Src/fault.c
     App/Src/led.c
+    App/Src/node.c
 )
 
 option(FW_CAN_SELFTEST "Run the CAN driver test at startup" OFF)
@@ -77,6 +97,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined symbols
+    FW_VCS_COMMIT=${FW_VCS_COMMIT}
     $<$<BOOL:${FW_CAN_SELFTEST}>:FW_CAN_SELFTEST>
 )
 
@@ -88,6 +109,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
     stm32cubemx
 
     # Add user defined libraries
+    dronecan
 )
 
 # Produce .hex and .bin next to the .elf

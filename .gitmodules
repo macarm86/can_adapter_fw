@@ -1,0 +1,9 @@
+[submodule "External/libcanard"]
+	path = External/libcanard
+	url = https://github.com/dronecan/libcanard.git
+[submodule "External/DSDL"]
+	path = External/DSDL
+	url = https://github.com/dronecan/DSDL.git
+[submodule "External/dronecan_dsdlc"]
+	path = External/dronecan_dsdlc
+	url = https://github.com/dronecan/dronecan_dsdlc.git
