@@ -32,8 +32,12 @@ cmake --preset Debug
 cmake --build --preset Debug
 ```
 
-The output is `build/Debug/can_adapter_fw.elf`. Use the `Release` preset for an
-optimised build.
+The output is `build/Debug/can_adapter_fw.elf`, with `.hex` and `.bin` next to
+it. Use the `Release` preset for an optimised build.
+
+GitHub Actions builds both presets for every pull request and push to `main`,
+with warnings in `App/` treated as errors (`-DFW_WARNINGS_AS_ERRORS=ON`). The
+built files are attached to each run as artifacts.
 
 ## Flashing and debugging
 

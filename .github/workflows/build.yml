@@ -1,0 +1,56 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.preset }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      # Same GCC release as the one in STM32CubeCLT 1.19
+      - name: Install Arm GNU toolchain
+        uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: '13.3.Rel1'
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} -DFW_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+
+      - name: Size
+        run: arm-none-eabi-size build/${{ matrix.preset }}/can_adapter_fw.elf
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: can_adapter_fw-${{ matrix.preset }}
+          path: |
+            build/${{ matrix.preset }}/can_adapter_fw.elf
+            build/${{ matrix.preset }}/can_adapter_fw.hex
+            build/${{ matrix.preset }}/can_adapter_fw.bin
+            build/${{ matrix.preset }}/can_adapter_fw.map
+          if-no-files-found: error
