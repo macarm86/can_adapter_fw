@@ -8,6 +8,7 @@
 
 #include <string.h>
 
+#include "battery.h"
 #include "can.h"
 #include "main.h"
 #include "task.h"
@@ -44,6 +45,21 @@ static uint64_t time_usec(void)
     return (uint64_t)xTaskGetTickCount() * 1000U * portTICK_PERIOD_MS;
 }
 
+bool node_broadcast(uint64_t signature, uint16_t type_id, uint8_t *transfer_id,
+                    const uint8_t *payload, uint32_t len)
+{
+    CanardTxTransfer transfer;
+    canardInitTxTransfer(&transfer);
+    transfer.transfer_type       = CanardTransferTypeBroadcast;
+    transfer.data_type_signature = signature;
+    transfer.data_type_id        = type_id;
+    transfer.inout_transfer_id   = transfer_id;
+    transfer.priority            = CANARD_TRANSFER_PRIORITY_LOW;
+    transfer.payload             = payload;
+    transfer.payload_len         = (uint16_t)len;
+    return canardBroadcastObj(&canard, &transfer) >= 0;
+}
+
 static struct uavcan_protocol_NodeStatus make_status(void)
 {
     return (struct uavcan_protocol_NodeStatus){
@@ -59,17 +75,9 @@ static void send_status(void)
     uint8_t buffer[UAVCAN_PROTOCOL_NODESTATUS_MAX_SIZE];
     struct uavcan_protocol_NodeStatus status = make_status();
 
-    CanardTxTransfer transfer;
-    canardInitTxTransfer(&transfer);
-    transfer.transfer_type       = CanardTransferTypeBroadcast;
-    transfer.data_type_signature = UAVCAN_PROTOCOL_NODESTATUS_SIGNATURE;
-    transfer.data_type_id        = UAVCAN_PROTOCOL_NODESTATUS_ID;
-    transfer.inout_transfer_id   = &transfer_id;
-    transfer.priority            = CANARD_TRANSFER_PRIORITY_LOW;
-    transfer.payload_len         = (uint16_t)uavcan_protocol_NodeStatus_encode(&status, buffer);
-    transfer.payload             = buffer;
-    /* Fails only when the pool is full; the next status follows in a second. */
-    (void)canardBroadcastObj(&canard, &transfer);
+    const uint32_t len = uavcan_protocol_NodeStatus_encode(&status, buffer);
+    (void)node_broadcast(UAVCAN_PROTOCOL_NODESTATUS_SIGNATURE, UAVCAN_PROTOCOL_NODESTATUS_ID,
+                         &transfer_id, buffer, len);
 }
 
 static void send_node_info(CanardRxTransfer *request)
@@ -181,6 +189,7 @@ static void node_task(void *argument)
             send_status();
             canardCleanupStaleTransfers(&canard, time_usec());
         }
+        battery_publish(xTaskGetTickCount());
         flush_tx();
     }
 }

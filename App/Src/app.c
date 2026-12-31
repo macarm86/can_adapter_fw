@@ -3,6 +3,7 @@
  * @brief   Application entry point.
  */
 #include "app.h"
+#include "battery.h"
 #include "can.h"
 #include "led.h"
 #include "main.h"
@@ -46,7 +47,7 @@ void app_task(void *argument)
         Error_Handler();
     }
 #endif
-    if (!node_start()) {
+    if (!battery_init() || !node_start()) {
         Error_Handler();
     }
 
